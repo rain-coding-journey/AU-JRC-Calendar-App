@@ -6,14 +6,9 @@ const ORGS = {
 };
 
 let eventsData = [
-  { id: 1, title: 'ICT Tech Summit & Coding Workshop', date: '2026-11-09', time: '9:00 AM - 3:00 PM', venue: 'AU-JRC Gymnasium', org: 'ICT', desc: 'Hands-on web and software development workshop for AU-JRC students.' },
-  { id: 2, title: 'SSC General Assembly', date: '2026-11-18', time: '1:00 PM - 4:00 PM', venue: 'AU-JRC Auditorium', org: 'SSC', desc: 'Student council campus updates and organization alignment.' },
-  { id: 3, title: 'Campus Hackathon & Exhibit', date: '2026-11-25', time: '8:30 AM - 5:00 PM', venue: 'AU-JRC Grounds', org: 'ICT', desc: 'Student project showcase and live coding challenge.' }
 ];
 
 let announcementsData = [
-  { id: 1, title: 'November 2026 Campus Activities Schedule', date: '2026-11-02', badge: 'Important', content: 'Check the calendar for upcoming SSC and ICT Club events this month.' },
-  { id: 2, title: 'Venue Update: Student Assembly', date: '2026-11-12', badge: 'Notice', content: 'Please bring a valid AU Student ID for auditorium entry.' }
 ];
 
 const MONTHS = [
