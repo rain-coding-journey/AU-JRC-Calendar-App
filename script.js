@@ -5,11 +5,9 @@ const ORGS = {
   ICT: { name: 'ICT Club', bg: '#0284c7', color: '#ffffff', icon: 'fa-laptop-code' }
 };
 
-let eventsData = [
-];
+let eventsData = [];
 
-let announcementsData = [
-];
+let announcementsData = [];
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
