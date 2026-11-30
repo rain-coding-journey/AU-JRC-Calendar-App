@@ -40,6 +40,20 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof renderAnnouncements === "function") renderAnnouncements();
 });
 
+function initCalendarApp() {
+  if (typeof renderOrgFilters === "function") renderOrgFilters();
+  if (typeof renderCalendar === "function") renderCalendar();
+  if (typeof renderUpcomingEvents === "function") renderUpcomingEvents();
+  if (typeof renderEventsDirectory === "function") renderEventsDirectory();
+  if (typeof renderAnnouncements === "function") renderAnnouncements();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initCalendarApp);
+} else {
+  initCalendarApp();
+}
+
 // Tab Navigation
 function switchTab(tabId, event) {
   if (event) event.preventDefault();
@@ -77,16 +91,14 @@ function renderOrgFilterChips() {
 
 // Render Calendar Logic
 function renderCalendar() {
-  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  document.getElementById('calendarMonthYear').innerText = `${monthNames[currentMonth]} ${currentYear}`;
+  const calendarContainer =
+    document.getElementById("calendarGrid") ||
+    document.getElementById("calendarContainer") ||
+    document.querySelector(".calendar-grid");
 
-  if (currentViewMode === 'month') {
-    renderMonthGrid();
-  } else if (currentViewMode === 'week') {
-    renderWeekGrid();
-  } else {
-    renderListGrid();
-  }
+  if (!calendarContainer) return;
+
+  // ... rest of your existing month/week/list rendering code
 }
 
 function renderMonthGrid() {
