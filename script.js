@@ -1,20 +1,24 @@
 // Data Models
 const ORGS = {
   ALL: { name: 'All Organizations', bg: '#0b2545', color: '#ffffff' },
-  SSC: { name: 'Supreme Student Council', bg: '#1d4ed8', color: '#ffffff', icon: 'fa-user-graduate' },
-  ICT: { name: 'ICT Club', bg: '#0284c7', color: '#ffffff', icon: 'fa-laptop-code' },
+  SSC: { name: 'Supreme Student Council', bg: '#1d4ed8', color: '#ffffff', icon: 'fa-user-graduate', defaultLogo: 'images/ssc-logo.png' },
+  ICT: { name: 'ICT Club', bg: '#0284c7', color: '#ffffff', icon: 'fa-laptop-code' }
 };
 
 let eventsData = [
-  { id: 1, title: 'Career Fair & Workshop', date: '2025-04-07', time: '9:00 AM - 3:00 PM', venue: 'AU-JRC Gymnasium', org: 'ICT', desc: 'Tech career fair and mock interviews.' },
-  { id: 2, title: 'Organization Fair', date: '2025-04-21', time: '9:00 AM - 4:00 PM', venue: 'AU-JRC Grounds', org: 'SSC', desc: 'Student organization recruitment showcase.' },
-  { id: 3, title: 'Araw ng AU Celebration', date: '2025-04-24', time: '8:00 AM - 5:00 PM', venue: 'AU-JRC Grounds', org: 'ALUMNI', desc: 'University foundation day celebration.' },
-  { id: 4, title: 'Sports Fest Finals', date: '2025-04-28', time: '7:00 AM - 5:00 PM', venue: 'AU-JRC Gymnasium', org: 'SPORTS', desc: 'Championship games for basketball and volleyball.' }
+  { id: 1, title: 'ICT Tech Summit & Coding Workshop', date: '2026-11-09', time: '9:00 AM - 3:00 PM', venue: 'AU-JRC Gymnasium', org: 'ICT', desc: 'Hands-on web and software development workshop for AU-JRC students.' },
+  { id: 2, title: 'SSC General Assembly', date: '2026-11-18', time: '1:00 PM - 4:00 PM', venue: 'AU-JRC Auditorium', org: 'SSC', desc: 'Student council campus updates and organization alignment.' },
+  { id: 3, title: 'Campus Hackathon & Exhibit', date: '2026-11-25', time: '8:30 AM - 5:00 PM', venue: 'AU-JRC Grounds', org: 'ICT', desc: 'Student project showcase and live coding challenge.' }
 ];
 
 let announcementsData = [
-  { id: 1, title: 'Schedule Adjustment for Intramurals', date: '2025-04-02', badge: 'Important', content: 'Classes will be suspended on April 3 for the Intramurals Opening Ceremony.' },
-  { id: 2, title: 'Venue Change: Academic Forum', date: '2025-04-08', badge: 'Notice', content: 'The Academic Forum has been moved from AVR to the Main Auditorium.' }
+  { id: 1, title: 'November 2026 Campus Activities Schedule', date: '2026-11-02', badge: 'Important', content: 'Check the calendar for upcoming SSC and ICT Club events this month.' },
+  { id: 2, title: 'Venue Update: Student Assembly', date: '2026-11-12', badge: 'Notice', content: 'Please bring a valid AU Student ID for auditorium entry.' }
+];
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
 const today = new Date();
@@ -24,32 +28,16 @@ let activeOrgFilter = 'ALL';
 let currentViewMode = 'month';
 let isAdminLoggedIn = false;
 
-const orgInfo = ORGS[event.org] || {
-  name: event.org || "Campus Organization",
-  short: event.org || "ORG",
-  color: "#0b2c5f",
-  icon: "fa-calendar-check"
-};
-
-
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof renderOrgFilters === "function") renderOrgFilters();
-  if (typeof renderCalendar === "function") renderCalendar();
-  if (typeof renderUpcomingEvents === "function") renderUpcomingEvents();
-  if (typeof renderEventsDirectory === "function") renderEventsDirectory();
-  if (typeof renderAnnouncements === "function") renderAnnouncements();
-});
-
 function initCalendarApp() {
-  if (typeof renderOrgFilters === "function") renderOrgFilters();
-  if (typeof renderCalendar === "function") renderCalendar();
-  if (typeof renderUpcomingEvents === "function") renderUpcomingEvents();
-  if (typeof renderEventsDirectory === "function") renderEventsDirectory();
-  if (typeof renderAnnouncements === "function") renderAnnouncements();
+  renderOrgFilterChips();
+  renderCalendar();
+  renderUpcomingEvents();
+  renderEventsDirectory();
+  renderAnnouncements();
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initCalendarApp);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCalendarApp);
 } else {
   initCalendarApp();
 }
@@ -71,6 +59,7 @@ function switchTab(tabId, event) {
 // Render Org Filter Chips
 function renderOrgFilterChips() {
   const container = document.getElementById('orgFilterChips');
+  if (!container) return;
   container.innerHTML = '';
 
   Object.keys(ORGS).forEach(key => {
@@ -91,18 +80,24 @@ function renderOrgFilterChips() {
 
 // Render Calendar Logic
 function renderCalendar() {
-  const calendarContainer =
-    document.getElementById("calendarGrid") ||
-    document.getElementById("calendarContainer") ||
-    document.querySelector(".calendar-grid");
+  const heading = document.getElementById('calendarMonthYear');
+  if (heading) {
+    heading.textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+  }
 
-  if (!calendarContainer) return;
-
-  // ... rest of your existing month/week/list rendering code
+  if (currentViewMode === 'week') {
+    renderWeekGrid();
+  } else if (currentViewMode === 'list') {
+    renderListGrid();
+  } else {
+    renderMonthGrid();
+  }
 }
 
 function renderMonthGrid() {
   const container = document.getElementById('monthViewContainer');
+  if (!container) return;
+
   container.style.display = 'grid';
   document.getElementById('weekViewContainer').style.display = 'none';
   document.getElementById('listViewContainer').style.display = 'none';
@@ -165,6 +160,8 @@ function createDayCell(dayNum, isOtherMonth, dateStr = '') {
 
 function renderWeekGrid() {
   const container = document.getElementById('weekViewContainer');
+  if (!container) return;
+
   container.style.display = 'block';
   document.getElementById('monthViewContainer').style.display = 'none';
   document.getElementById('listViewContainer').style.display = 'none';
@@ -172,14 +169,16 @@ function renderWeekGrid() {
   const filtered = eventsData.filter(ev => activeOrgFilter === 'ALL' || ev.org === activeOrgFilter);
   container.innerHTML = `
     <div style="padding:20px; text-align:center;">
-      <h3>Week View Perspective</h3>
-      <p style="color: var(--text-muted); margin-top: 5px;">Displaying ${filtered.length} scheduled events for this timeframe.</p>
+      <h3>Week View Perspective (${MONTHS[currentMonth]} ${currentYear})</h3>
+      <p style="color: var(--text-muted); margin-top: 5px;">Displaying ${filtered.length} scheduled events for this filter.</p>
     </div>
   `;
 }
 
 function renderListGrid() {
   const container = document.getElementById('listViewContainer');
+  if (!container) return;
+
   container.style.display = 'block';
   document.getElementById('monthViewContainer').style.display = 'none';
   document.getElementById('weekViewContainer').style.display = 'none';
@@ -190,7 +189,7 @@ function renderListGrid() {
     return `
       <div class="upcoming-item" style="margin-bottom: 10px;" onclick="openEventModalById(${ev.id})">
         <div class="upcoming-icon" style="background: ${org.bg}">
-          <i class="fa-solid ${org.icon}"></i>
+          <i class="fa-solid ${org.icon || 'fa-calendar-check'}"></i>
         </div>
         <div class="upcoming-details">
           <h4>${ev.title}</h4>
@@ -206,7 +205,8 @@ function renderListGrid() {
 function changeView(mode) {
   currentViewMode = mode;
   document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(`btn-${mode}`).classList.add('active');
+  const activeBtn = document.getElementById(`btn-${mode}`);
+  if (activeBtn) activeBtn.classList.add('active');
   renderCalendar();
 }
 
@@ -225,6 +225,8 @@ function navigateMonth(direction) {
 // Upcoming Events Sidebar
 function renderUpcomingEvents() {
   const container = document.getElementById('upcomingEventsList');
+  if (!container) return;
+
   const filtered = eventsData.filter(ev => activeOrgFilter === 'ALL' || ev.org === activeOrgFilter).slice(0, 4);
 
   container.innerHTML = filtered.map(ev => {
@@ -232,7 +234,7 @@ function renderUpcomingEvents() {
     return `
       <div class="upcoming-item" onclick="openEventModalById(${ev.id})">
         <div class="upcoming-icon" style="background: ${org.bg}">
-          <i class="fa-solid ${org.icon}"></i>
+          <i class="fa-solid ${org.icon || 'fa-calendar-check'}"></i>
         </div>
         <div class="upcoming-details">
           <h4>${ev.title}</h4>
@@ -248,6 +250,8 @@ function renderUpcomingEvents() {
 // Events Directory
 function renderEventsDirectory() {
   const container = document.getElementById('eventsDirectoryGrid');
+  if (!container) return;
+
   const filtered = eventsData.filter(ev => activeOrgFilter === 'ALL' || ev.org === activeOrgFilter);
 
   container.innerHTML = filtered.map(ev => {
@@ -275,6 +279,8 @@ function renderEventsDirectory() {
 // Announcements View
 function renderAnnouncements() {
   const container = document.getElementById('announcementsContainer');
+  if (!container) return;
+
   container.innerHTML = announcementsData.map(anc => `
     <div class="anc-card">
       <span class="anc-badge">${anc.badge}</span>
@@ -295,12 +301,14 @@ function handleSearch() {
   );
 
   const container = document.getElementById('upcomingEventsList');
+  if (!container) return;
+
   container.innerHTML = filteredEvents.map(ev => {
     const org = ORGS[ev.org] || ORGS.SSC;
     return `
       <div class="upcoming-item" onclick="openEventModalById(${ev.id})">
         <div class="upcoming-icon" style="background: ${org.bg}">
-          <i class="fa-solid ${org.icon}"></i>
+          <i class="fa-solid ${org.icon || 'fa-calendar-check'}"></i>
         </div>
         <div class="upcoming-details">
           <h4>${ev.title}</h4>
@@ -317,7 +325,7 @@ function openEventModal(ev) {
   const org = ORGS[ev.org] || { name: 'AU-JRC', bg: '#0b2545', icon: 'fa-users' };
 
   document.getElementById('mOrgBadge').style.backgroundColor = org.bg;
-  document.getElementById('mOrgBadge').innerHTML = `<i class="fa-solid ${org.icon}"></i>`;
+  document.getElementById('mOrgBadge').innerHTML = `<i class="fa-solid ${org.icon || 'fa-users'}"></i>`;
   document.getElementById('mTitle').innerText = ev.title;
   document.getElementById('mOrgName').innerText = org.name;
   document.getElementById('mDate').innerText = ev.date;
@@ -437,65 +445,61 @@ function deleteEvent(id) {
 }
 
 const ORG_STYLES = {
-  SSC: { icon: "fa-landmark", color: "#0f294a" },
-  ICT: { icon: "fa-laptop-code", color: "#1d4ed8" },
-  RCY: { icon: "fa-kit-medical", color: "#dc2626" },
-  SPORTS: { icon: "fa-trophy", color: "#d97706" },
-  NSTP: { icon: "fa-seedling", color: "#15803d" },
-  ALUMNI: { icon: "fa-user-graduate", color: "#6d28d9" }
+  SSC: { icon: 'fa-user-graduate', color: '#1d4ed8' },
+  ICT: { icon: 'fa-laptop-code', color: '#0284c7' }
 };
 
 function createCalendarEventElement(event, onOpenDetails) {
-  const orgKey = (event.org || event.organization || "SSC").toUpperCase();
-  const orgMeta = ORG_STYLES[orgKey] || { icon: "fa-calendar-star", color: "#0f294a" };
+  const orgKey = (event.org || event.organization || 'SSC').toUpperCase();
+  const orgMeta = ORG_STYLES[orgKey] || { icon: 'fa-calendar-check', color: '#0b2545' };
 
-  const card = document.createElement("div");
-  card.className = "calendar-event-card";
-  card.addEventListener("click", () => {
-    if (typeof onOpenDetails === "function") {
+  const card = document.createElement('div');
+  card.className = 'calendar-event-card';
+  card.addEventListener('click', () => {
+    if (typeof onOpenDetails === 'function') {
       onOpenDetails(event);
     }
   });
 
   // Logo circle
-  const logo = document.createElement("div");
-  logo.className = "event-logo-circle";
+  const logo = document.createElement('div');
+  logo.className = 'event-logo-circle';
   logo.style.backgroundColor = orgMeta.color;
 
   // Use custom event.logoUrl, or fall back to the SSC image for SSC events
-  const imageSrc = event.logoUrl || (orgKey === "SSC" ? "images/ssc-logo.png" : "");
+  const imageSrc = event.logoUrl || (orgKey === 'SSC' ? 'images/ssc-logo.png' : '');
 
   if (imageSrc) {
-    const img = document.createElement("img");
+    const img = document.createElement('img');
     img.src = imageSrc;
     img.alt = `${orgKey} logo`;
-    img.style.width = "100%";
-    img.style.height = "100%";
-    img.style.objectFit = "cover";
-    img.style.borderRadius = "50%";
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '50%';
     logo.appendChild(img);
   } else {
     logo.innerHTML = `<i class="fa-solid ${orgMeta.icon}"></i>`;
   }
 
   // Event title underneath the logo
-  const title = document.createElement("div");
-  title.className = "event-card-title";
-  title.textContent = event.title || "Untitled Event";
+  const title = document.createElement('div');
+  title.className = 'event-card-title';
+  title.textContent = event.title || 'Untitled Event';
 
   card.appendChild(logo);
   card.appendChild(title);
 
   // Admin-only delete button
   if (isAdminLoggedIn && event.id) {
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "admin-delete-btn";
-    delBtn.title = "Delete event";
-    delBtn.setAttribute("aria-label", `Delete ${event.title}`);
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'admin-delete-btn';
+    delBtn.title = 'Delete event';
+    delBtn.setAttribute('aria-label', `Delete ${event.title}`);
     delBtn.innerHTML = `<i class="fa-solid fa-trash"></i>`;
 
-    delBtn.addEventListener("click", (e) => {
+    delBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       deleteEvent(event.id);
     });
