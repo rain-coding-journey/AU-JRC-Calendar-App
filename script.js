@@ -31,9 +31,9 @@ const orgInfo = ORGS[event.org] || {
   icon: "fa-calendar-check"
 };
 
-// Initialize Web App
-document.addEventListener('DOMContentLoaded', () => {
-  renderOrgFilterChips();
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderOrgFilters();
   renderCalendar();
   renderUpcomingEvents();
   renderEventsDirectory();
