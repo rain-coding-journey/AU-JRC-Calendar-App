@@ -3,21 +3,13 @@ const ORGS = {
   ALL: { name: 'All Organizations', bg: '#0b2545', color: '#ffffff' },
   SSC: { name: 'Supreme Student Council', bg: '#1d4ed8', color: '#ffffff', icon: 'fa-user-graduate' },
   ICT: { name: 'ICT Club', bg: '#0284c7', color: '#ffffff', icon: 'fa-laptop-code' },
-  RCY: { name: 'Red Cross Youth', bg: '#dc2626', color: '#ffffff', icon: 'fa-heart-pulse' },
-  SPORTS: { name: 'Sports Development', bg: '#d97706', color: '#ffffff', icon: 'fa-trophy' },
-  NSTP: { name: 'NSTP Office', bg: '#16a34a', color: '#ffffff', icon: 'fa-tree' },
-  ALUMNI: { name: 'Alumni Association', bg: '#7c3aed', color: '#ffffff', icon: 'fa-award' }
 };
 
 let eventsData = [
-  { id: 1, title: 'NSTP Seminar', date: '2025-04-01', time: '8:00 AM - 11:30 AM', venue: 'AU-JRC Audio Visual Room', org: 'NSTP', desc: 'Civic welfare and community safety workshop.' },
-  { id: 2, title: 'Intramurals 2025 Opening', date: '2025-04-03', time: '8:00 AM - 4:00 PM', venue: 'AU-JRC Quadrangle', org: 'SPORTS', desc: 'Annual sports festival opening ceremony.' },
-  { id: 3, title: 'Career Fair & Workshop', date: '2025-04-07', time: '9:00 AM - 3:00 PM', venue: 'AU-JRC Gymnasium', org: 'ICT', desc: 'Tech career fair and mock interviews.' },
-  { id: 4, title: 'Academic Forum', date: '2025-04-10', time: '9:00 AM - 12:00 PM', venue: 'AU-JRC Auditorium', org: 'SSC', desc: 'A forum featuring industry experts discussing career paths.' },
-  { id: 5, title: 'Blood Drive 2025', date: '2025-04-15', time: '8:00 AM - 2:00 PM', venue: 'AU-JRC Clinic', org: 'RCY', desc: 'Annual voluntary blood donation drive.' },
-  { id: 6, title: 'Organization Fair', date: '2025-04-21', time: '9:00 AM - 4:00 PM', venue: 'AU-JRC Grounds', org: 'SSC', desc: 'Student organization recruitment showcase.' },
-  { id: 7, title: 'Araw ng AU Celebration', date: '2025-04-24', time: '8:00 AM - 5:00 PM', venue: 'AU-JRC Grounds', org: 'ALUMNI', desc: 'University foundation day celebration.' },
-  { id: 8, title: 'Sports Fest Finals', date: '2025-04-28', time: '7:00 AM - 5:00 PM', venue: 'AU-JRC Gymnasium', org: 'SPORTS', desc: 'Championship games for basketball and volleyball.' }
+  { id: 1, title: 'Career Fair & Workshop', date: '2025-04-07', time: '9:00 AM - 3:00 PM', venue: 'AU-JRC Gymnasium', org: 'ICT', desc: 'Tech career fair and mock interviews.' },
+  { id: 2, title: 'Organization Fair', date: '2025-04-21', time: '9:00 AM - 4:00 PM', venue: 'AU-JRC Grounds', org: 'SSC', desc: 'Student organization recruitment showcase.' },
+  { id: 3, title: 'Araw ng AU Celebration', date: '2025-04-24', time: '8:00 AM - 5:00 PM', venue: 'AU-JRC Grounds', org: 'ALUMNI', desc: 'University foundation day celebration.' },
+  { id: 4, title: 'Sports Fest Finals', date: '2025-04-28', time: '7:00 AM - 5:00 PM', venue: 'AU-JRC Gymnasium', org: 'SPORTS', desc: 'Championship games for basketball and volleyball.' }
 ];
 
 let announcementsData = [
@@ -25,11 +17,19 @@ let announcementsData = [
   { id: 2, title: 'Venue Change: Academic Forum', date: '2025-04-08', badge: 'Notice', content: 'The Academic Forum has been moved from AVR to the Main Auditorium.' }
 ];
 
-let currentYear = 2025;
-let currentMonth = 3; // April (0-indexed)
+const today = new Date();
+let currentYear = today.getFullYear();
+let currentMonth = today.getMonth();
 let activeOrgFilter = 'ALL';
 let currentViewMode = 'month';
 let isAdminLoggedIn = false;
+
+const orgInfo = ORGS[event.org] || {
+  name: event.org || "Campus Organization",
+  short: event.org || "ORG",
+  color: "#0b2c5f",
+  icon: "fa-calendar-check"
+};
 
 // Initialize Web App
 document.addEventListener('DOMContentLoaded', () => {
