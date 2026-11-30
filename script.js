@@ -33,11 +33,11 @@ const orgInfo = ORGS[event.org] || {
 
 
 document.addEventListener("DOMContentLoaded", () => {
-  renderOrgFilters();
-  renderCalendar();
-  renderUpcomingEvents();
-  renderEventsDirectory();
-  renderAnnouncements();
+  if (typeof renderOrgFilters === "function") renderOrgFilters();
+  if (typeof renderCalendar === "function") renderCalendar();
+  if (typeof renderUpcomingEvents === "function") renderUpcomingEvents();
+  if (typeof renderEventsDirectory === "function") renderEventsDirectory();
+  if (typeof renderAnnouncements === "function") renderAnnouncements();
 });
 
 // Tab Navigation
