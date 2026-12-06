@@ -16,8 +16,11 @@ const ORGS = {
   USETS: { name: 'Unified Society of Tech-Voc Students (USETS)', bg: '#c2410c', color: '#ffffff', icon: 'fa-screwdriver-wrench' }
 };
 
-let eventsData = [];
+const DEFAULT_PARTICIPANTS = 'Open to all AU - Jose Rizal Campus Senior High & College Students';
+const DEFAULT_REQUIREMENTS = 'Valid AU Student ID';
+const DEFAULT_CONTACT = 'Student Affairs Office (sao@arellano.edu.ph)';
 
+let eventsData = [];
 let announcementsData = [];
 
 const MONTHS = [
@@ -33,6 +36,7 @@ let currentViewMode = 'month';
 let isAdminLoggedIn = false;
 
 function initCalendarApp() {
+  populateOrgSelect();
   renderOrgFilterChips();
   renderCalendar();
   renderUpcomingEvents();
@@ -44,6 +48,16 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initCalendarApp);
 } else {
   initCalendarApp();
+}
+
+function populateOrgSelect() {
+  const select = document.getElementById('evOrg');
+  if (!select) return;
+
+  select.innerHTML = Object.keys(ORGS)
+    .filter(key => key !== 'ALL')
+    .map(key => `<option value="${key}">${ORGS[key].name}</option>`)
+    .join('');
 }
 
 // Tab Navigation
@@ -82,32 +96,6 @@ function renderOrgFilterChips() {
   });
 }
 
-function renderOrganizationOptions() {
-  const filterContainer = document.querySelector(".org-filter-buttons, #orgFilterBar");
-  const eventOrgSelect = document.querySelector("#evOrg, select[name='organization']");
-
-  if (filterContainer) {
-    filterContainer.innerHTML = `
-      <button type="button" class="org-filter-btn active" data-org="all">All Organizations</button>
-      ${organizationsData
-        .map(
-          (org) =>
-            `<button type="button" class="org-filter-btn" data-org="${org.name}" title="${org.name}">${org.shortName}</button>`
-        )
-        .join("")}
-    `;
-  }
-
-  if (eventOrgSelect) {
-    eventOrgSelect.innerHTML = `
-      <option value="" disabled selected>Select Organization</option>
-      ${organizationsData
-        .map((org) => `<option value="${org.name}">${org.name} (${org.shortName})</option>`)
-        .join("")}
-    `;
-  }
-}
-
 // Render Calendar Logic
 function renderCalendar() {
   const heading = document.getElementById('calendarMonthYear');
@@ -133,7 +121,6 @@ function renderMonthGrid() {
   document.getElementById('listViewContainer').style.display = 'none';
   container.innerHTML = '';
 
-  // Day Headers
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   days.forEach(day => {
     const div = document.createElement('div');
@@ -146,20 +133,17 @@ function renderMonthGrid() {
   const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
   const prevMonthTotalDays = new Date(currentYear, currentMonth, 0).getDate();
 
-  // Previous Month Padding
   for (let i = firstDay - 1; i >= 0; i--) {
     const cell = createDayCell(prevMonthTotalDays - i, true);
     container.appendChild(cell);
   }
 
-  // Current Month Days
   for (let day = 1; day <= totalDays; day++) {
     const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const cell = createDayCell(day, false, dateStr);
     container.appendChild(cell);
   }
 
-  // Next Month Padding
   const totalCells = firstDay + totalDays;
   const nextDays = (7 - (totalCells % 7)) % 7;
   for (let i = 1; i <= nextDays; i++) {
@@ -352,7 +336,7 @@ function handleSearch() {
 
 // Event Modal Logic
 function openEventModal(ev) {
-  const org = ORGS[ev.org] || { name: 'AU-JRC', bg: '#0b2545', icon: 'fa-users' };
+  const org = ORGS[ev.org] || { name: 'AU - Jose Rizal Campus', bg: '#0b2545', icon: 'fa-users' };
 
   document.getElementById('mOrgBadge').style.backgroundColor = org.bg;
   document.getElementById('mOrgBadge').innerHTML = `<i class="fa-solid ${org.icon || 'fa-users'}"></i>`;
@@ -362,6 +346,14 @@ function openEventModal(ev) {
   document.getElementById('mTime').innerText = ev.time;
   document.getElementById('mVenue').innerText = ev.venue;
   document.getElementById('mDesc').innerText = ev.desc;
+
+  const mParticipants = document.getElementById('mParticipants');
+  const mRequirements = document.getElementById('mRequirements');
+  const mContact = document.getElementById('mContact');
+
+  if (mParticipants) mParticipants.innerText = ev.participants || DEFAULT_PARTICIPANTS;
+  if (mRequirements) mRequirements.innerText = ev.requirements || DEFAULT_REQUIREMENTS;
+  if (mContact) mContact.innerText = ev.contactPerson || DEFAULT_CONTACT;
 
   document.getElementById('eventModal').classList.add('active');
 }
@@ -430,6 +422,10 @@ async function handleCreateEvent(e) {
     logoUrl = await readFileAsDataUrl(fileInput.files[0]);
   }
 
+  const participantsVal = document.getElementById('evParticipants')?.value.trim();
+  const requirementsVal = document.getElementById('evRequirements')?.value.trim();
+  const contactVal = document.getElementById('evContact')?.value.trim();
+
   const newEv = {
     id: Date.now(),
     title: document.getElementById('evTitle').value,
@@ -438,6 +434,9 @@ async function handleCreateEvent(e) {
     venue: document.getElementById('evVenue').value,
     org: document.getElementById('evOrg').value,
     desc: document.getElementById('evDesc').value,
+    participants: participantsVal || DEFAULT_PARTICIPANTS,
+    requirements: requirementsVal || DEFAULT_REQUIREMENTS,
+    contactPerson: contactVal || DEFAULT_CONTACT,
     logoUrl: logoUrl
   };
 
@@ -446,6 +445,9 @@ async function handleCreateEvent(e) {
   renderUpcomingEvents();
   renderEventsDirectory();
   document.getElementById('createEventForm').reset();
+  if (document.getElementById('evParticipants')) document.getElementById('evParticipants').value = DEFAULT_PARTICIPANTS;
+  if (document.getElementById('evRequirements')) document.getElementById('evRequirements').value = DEFAULT_REQUIREMENTS;
+  if (document.getElementById('evContact')) document.getElementById('evContact').value = DEFAULT_CONTACT;
   alert('Event successfully created!');
 }
 
@@ -474,10 +476,11 @@ function deleteEvent(id) {
   }
 }
 
-const ORG_STYLES = {
-  SSC: { icon: 'fa-user-graduate', color: '#1d4ed8' },
-  ICT: { icon: 'fa-laptop-code', color: '#0284c7' }
-};
+const ORG_STYLES = Object.fromEntries(
+  Object.entries(ORGS)
+    .filter(([key]) => key !== 'ALL')
+    .map(([key, org]) => [key, { icon: org.icon || 'fa-calendar-check', color: org.bg }])
+);
 
 function createCalendarEventElement(event, onOpenDetails) {
   const orgKey = (event.org || event.organization || 'SSC').toUpperCase();
@@ -491,13 +494,11 @@ function createCalendarEventElement(event, onOpenDetails) {
     }
   });
 
-  // Logo circle
   const logo = document.createElement('div');
   logo.className = 'event-logo-circle';
   logo.style.backgroundColor = orgMeta.color;
 
-  // Use custom event.logoUrl, or fall back to the SSC image for SSC events
-  const imageSrc = event.logoUrl || (orgKey === 'SSC' ? 'images/ssc-logo.png' : '');
+  const imageSrc = event.logoUrl || ORGS[orgKey]?.defaultLogo || '';
 
   if (imageSrc) {
     const img = document.createElement('img');
@@ -512,7 +513,6 @@ function createCalendarEventElement(event, onOpenDetails) {
     logo.innerHTML = `<i class="fa-solid ${orgMeta.icon}"></i>`;
   }
 
-  // Event title underneath the logo
   const title = document.createElement('div');
   title.className = 'event-card-title';
   title.textContent = event.title || 'Untitled Event';
@@ -520,7 +520,6 @@ function createCalendarEventElement(event, onOpenDetails) {
   card.appendChild(logo);
   card.appendChild(title);
 
-  // Admin-only delete button
   if (isAdminLoggedIn && event.id) {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
