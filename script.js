@@ -2,7 +2,18 @@
 const ORGS = {
   ALL: { name: 'All Organizations', bg: '#0b2545', color: '#ffffff' },
   SSC: { name: 'Supreme Student Council', bg: '#1d4ed8', color: '#ffffff', icon: 'fa-user-graduate', defaultLogo: 'images/ssc-logo.png' },
-  ICT: { name: 'ICT Club', bg: '#0284c7', color: '#ffffff', icon: 'fa-laptop-code' }
+  ICT: { name: 'ICT Club', bg: '#0284c7', color: '#ffffff', icon: 'fa-laptop-code' },
+  FLAG: { name: 'Fight for LGBTQIA+’s Acceptance and Gender Equality (FLAG)', bg: '#7c3aed', color: '#ffffff', icon: 'fa-rainbow' },
+  HUMSSSOC: { name: 'Humanities and Social Sciences Society (HUMSSSOC)', bg: '#b45309', color: '#ffffff', icon: 'fa-book-open' },
+  JRAC: { name: 'Jose Rizal Athletic Club (JRAC)', bg: '#15803d', color: '#ffffff', icon: 'fa-medal' },
+  POS: { name: 'Pride of Stem (POS)', bg: '#0369a1', color: '#ffffff', icon: 'fa-flask' },
+  RCY: { name: 'Red Cross Youth (RCY - AUJRC)', bg: '#dc2626', color: '#ffffff', icon: 'fa-kit-medical' },
+  RPAG: { name: 'Rizal Performing Arts Guild (RPAG)', bg: '#9333ea', color: '#ffffff', icon: 'fa-masks-theater' },
+  RSSCT: { name: 'Rizal Senior Scouts (RSSCT)', bg: '#166534', color: '#ffffff', icon: 'fa-compass' },
+  SYEBM: { name: 'Society of Young Entrepreneurs and Businessmen (SYEBM)', bg: '#0f766e', color: '#ffffff', icon: 'fa-briefcase' },
+  TS: { name: 'The Standard (TS)', bg: '#1e3a8a', color: '#ffffff', icon: 'fa-newspaper' },
+  ACADEMES: { name: 'The Academes', bg: '#1d4ed8', color: '#ffffff', icon: 'fa-graduation-cap' },
+  USETS: { name: 'Unified Society of Tech-Voc Students (USETS)', bg: '#c2410c', color: '#ffffff', icon: 'fa-screwdriver-wrench' }
 };
 
 let eventsData = [];
@@ -69,6 +80,32 @@ function renderOrgFilterChips() {
     };
     container.appendChild(chip);
   });
+}
+
+function renderOrganizationOptions() {
+  const filterContainer = document.querySelector(".org-filter-buttons, #orgFilterBar");
+  const eventOrgSelect = document.querySelector("#evOrg, select[name='organization']");
+
+  if (filterContainer) {
+    filterContainer.innerHTML = `
+      <button type="button" class="org-filter-btn active" data-org="all">All Organizations</button>
+      ${organizationsData
+        .map(
+          (org) =>
+            `<button type="button" class="org-filter-btn" data-org="${org.name}" title="${org.name}">${org.shortName}</button>`
+        )
+        .join("")}
+    `;
+  }
+
+  if (eventOrgSelect) {
+    eventOrgSelect.innerHTML = `
+      <option value="" disabled selected>Select Organization</option>
+      ${organizationsData
+        .map((org) => `<option value="${org.name}">${org.name} (${org.shortName})</option>`)
+        .join("")}
+    `;
+  }
 }
 
 // Render Calendar Logic
