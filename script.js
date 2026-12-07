@@ -1,7 +1,7 @@
 // Data Models
 const ORGS = {
   ALL: { name: 'All Organizations', bg: '#0b2545', color: '#ffffff' },
-  SSC: { name: 'Supreme Student Council', bg: '#1d4ed8', color: '#ffffff', icon: 'fa-user-graduate', defaultLogo: 'images/ssc-logo.png' },
+  SSC: { name: 'Senior Student Council', bg: '#1d4ed8', color: '#ffffff', icon: 'fa-user-graduate', defaultLogo: 'images/ssc-logo.png' },
   ICT: { name: 'ICT Club', bg: '#0284c7', color: '#ffffff', icon: 'fa-laptop-code' },
   FLAG: { name: 'Fight for LGBTQIA+’s Acceptance and Gender Equality (FLAG)', bg: '#7c3aed', color: '#ffffff', icon: 'fa-rainbow' },
   HUMSSSOC: { name: 'Humanities and Social Sciences Society (HUMSSSOC)', bg: '#b45309', color: '#ffffff', icon: 'fa-book-open' },
